@@ -180,6 +180,31 @@ EXPECTED = {
 }
 
 CYCLES_RE = re.compile(rb"8086 cycles:\s*([\d,]+)")
+
+BINARY_EXTS = (".EXE", ".COM", ".OBJ")
+
+
+def strip_echoed_source(text, d, b):
+    """Remove from text every line of the benchmark's source that shows the expected
+    result by itself, e.g. Forth 83 echoing "( Expected visited board positions: 6493 )"
+    as it reads TTT.F. Otherwise a run that never computed the result could pass.
+    A line is only removed if it holds more than the result, so a program's output
+    that happens to equal a bare number in its source still counts."""
+    for name in os.listdir(d):
+        stem, ext = os.path.splitext(name)
+        if stem.upper() != b.upper() or ext.upper() in BINARY_EXTS:
+            continue
+        try:
+            with open(os.path.join(d, name), "rb") as f:
+                source = f.read()
+        except OSError:
+            continue
+        for line in source.splitlines():
+            line = line.strip()
+            m = EXPECTED[b].search(line)
+            if m and len(line) > len(m.group(0)) + 8:
+                text = text.replace(line, b"")
+    return text
 CYCLES_PER_MS = 4770  # 4.77 MHz
 
 print_lock = threading.Lock()
@@ -297,7 +322,8 @@ class Runner:
             timed = out[:cycles[0].end()]
         else:
             timed = out[cycles[-2].end() if len(cycles) > 1 else 0:cycles[-1].end()]
-        if not cycles or ("nocheck" not in row.flags and not EXPECTED[b].search(timed)):
+        if not cycles or ("nocheck" not in row.flags and
+                          not EXPECTED[b].search(strip_echoed_source(timed, d, b))):
             result["fail_%s" % b] = out[-2500:]
             return "FAIL"
         c = (cycles[0] if row.timing == "first" else cycles[-1]).group(1)
