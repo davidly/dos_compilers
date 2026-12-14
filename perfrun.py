@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-perfrun.py - build and run the sieve / e / tm / mmi / mm / ttt benchmarks for each
+perfrun.py - build and run the sieve / e / tm / mmi / mm / mm87 / ttt benchmarks for each
 compiler and record the numbers used by images/table.xlsx:
 
-    sieve ms, e ms, tm ms, mm int ms, mm fp ms, ttt ms (per iteration), ttt app file size
+    sieve ms, e ms, tm ms, mm int ms, mm fp ms, mm 8087 ms, ttt ms (per iteration), ttt app file size
 
 mm is the BYTE (October 1982) 20x20 matrix multiply in floating point (MM.*;
 software floating point with -87 omitted). mmi (MMI.*) is the same matrix
@@ -17,8 +17,8 @@ at 4.77Mhz" line.
 
 Each compiler runs in a temporary copy of its folder. Nothing in the repo is
 modified; everything is deleted when the run finishes or is interrupted.
-The separate mm 8087 column comes from the mf scripts and interpreter runs
-listed in README.md. Skip that column when transferring the standard timings.
+The mm 8087 column runs the available mf scripts and the three QuickBASIC
+interpreters with -87. Unsupported rows leave that column blank.
 Results go to perfrun_results.csv, with rows named exactly as in column A of
 the spreadsheet. A benchmark whose output doesn't show the expected result
 (e.g. 1899 primes, 6493 moves, sum 465880) is recorded as FAIL.
@@ -183,6 +183,22 @@ EXPECTED = {
 
 CYCLES_RE = re.compile(rb"8086 cycles:\s*([\d,]+)")
 
+# Only these interpreter distributions have verified 8087 MM runs.
+QB_INTERPRETERS = {
+    "Microsoft QuickBASIC v4": "QB",
+    "Microsoft QuickBASIC v45": "QB",
+    "Microsoft QuickBASIC v71": "QBX",
+}
+
+# mf scripts borrow these files from sibling distributions. Copy them into
+# each row's private workspace so script-relative paths work on every host.
+MF_DEPENDENCIES = {
+    "DeSmet C88 v31b": ["Microsoft C v3/LINK.EXE"],
+    "Intel PLM-83 v2.7": ["Intel iC-86 Compiler v4.5/U/8087.LIB"],
+    "Intel PLM-83 v3.1": ["Intel iC-86 Compiler v4.5/U/8087.LIB"],
+    "Manx Aztec C86 v52a": ["Manx Aztec C86 v42b/LIB/M87.LIB"],
+}
+
 BINARY_EXTS = (".EXE", ".COM", ".OBJ")
 
 
@@ -231,8 +247,18 @@ class Row:
         self.flags = set() if f[8] == "-" else set(f[8].split(","))
 
 
-def parse_table():
-    return [Row(i, l) for i, l in enumerate(l for l in TABLE.splitlines() if l.strip())]
+def parse_table(root=None):
+    root = root or os.path.dirname(os.path.abspath(__file__))
+    rows = [Row(i, l) for i, l in enumerate(l for l in TABLE.splitlines() if l.strip())]
+    for row in rows:
+        script = os.path.join(root, row.folder, row.dir, "mf.bat" if IS_WINDOWS else "mf.sh")
+        # Artek's mf script runs the interpreter, never its native-code row.
+        native_artek = row.folder == "Artek Ada v125" and row.timing == "last"
+        supported = (row.script == "mi" and row.folder in QB_INTERPRETERS or
+                     row.script == "m" and not native_artek and os.path.isfile(script))
+        if supported:
+            row.benches.insert(row.benches.index("ttt") if "ttt" in row.benches else len(row.benches), "mm87")
+    return rows
 
 
 def kill_tree(p):
@@ -280,18 +306,25 @@ class Runner:
         self.args = args
         self.root = root
         self.work = work
+        self.ntvdm = ntvdm
         self.env = dict(os.environ)
         # the scripts run "ntvdm"; make sure it's the one perfrun found
         self.env["PATH"] = os.path.dirname(ntvdm) + os.pathsep + self.env.get("PATH", "")
 
     def run_entry(self, row):
-        top = os.path.join(self.work, "%03d" % row.index)
+        entry_root = os.path.join(self.work, "%03d" % row.index)
+        top = os.path.join(entry_root, row.folder)
         d = os.path.join(top, row.dir)
         log = []
         result = {"notes": ""}
         try:
             shutil.copytree(os.path.join(self.root, row.folder), top,
                             ignore=shutil.ignore_patterns("*.pdf", "*.PDF"))
+            if "mm87" in row.benches:
+                for relative in MF_DEPENDENCIES.get(row.folder, []):
+                    target = os.path.join(entry_root, relative)
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    shutil.copy2(os.path.join(self.root, relative), target)
             for b in row.benches:
                 result[b] = self.run_bench(row, b, d, log, result)
         except OSError as e:
@@ -299,7 +332,7 @@ class Runner:
             for b in row.benches:
                 result.setdefault(b, "FAIL")
         finally:
-            shutil.rmtree(top, ignore_errors=True)
+            shutil.rmtree(entry_root, ignore_errors=True)
             try:
                 with open(os.path.join(self.work, "results", "%03d.log" % row.index), "wb") as f:
                     f.write(b"".join(log).replace(b"\0", b""))
@@ -308,27 +341,35 @@ class Runner:
         return result
 
     def run_bench(self, row, b, d, log, result):
-        if IS_WINDOWS:
-            argv = ["cmd", "/d", "/c", ".\\%s.bat" % row.script, b]
+        if b == "mm87" and row.script == "mi":
+            argv = [self.ntvdm] + ([] if IS_WINDOWS else ["-u"])
+            argv += ["-87", "-r:.", "-c", "-p", QB_INTERPRETERS[row.folder], "/RUN", "MM.BAS"]
         else:
-            argv = ["bash", "%s.sh" % row.script, b]
+            script = "mf" if b == "mm87" else row.script
+            arguments = [] if b == "mm87" else [b]
+            if IS_WINDOWS:
+                argv = ["cmd", "/d", "/c", ".\\%s.bat" % script] + arguments
+            else:
+                argv = ["bash", "%s.sh" % script] + arguments
         out = run_proc(argv, d, self.env, self.args.timeout)
         log.append(("===== %s: %s\n" % (row.name, b.upper())).encode() + out)
 
+        timing = "last" if b == "mm87" else row.timing
+        expected_bench = "mm" if b == "mm87" else b
         cycles = list(CYCLES_RE.finditer(out))
         # check the output of the run that's timed: when a script runs two apps (Artek's
         # interpreter, then its native code), the other app's result doesn't count
         if not cycles:
             timed = out
-        elif row.timing == "first":
+        elif timing == "first":
             timed = out[:cycles[0].end()]
         else:
             timed = out[cycles[-2].end() if len(cycles) > 1 else 0:cycles[-1].end()]
         if not cycles or ("nocheck" not in row.flags and
-                          not EXPECTED[b].search(strip_echoed_source(timed, d, b))):
+                          not EXPECTED[expected_bench].search(strip_echoed_source(timed, d, expected_bench))):
             result["fail_%s" % b] = out[-2500:]
             return "FAIL"
-        c = (cycles[0] if row.timing == "first" else cycles[-1]).group(1)
+        c = (cycles[0] if timing == "first" else cycles[-1]).group(1)
         ms = int(c.replace(b",", b"")) // CYCLES_PER_MS
 
         if b == "ttt":
@@ -367,7 +408,7 @@ def fmt(v):
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Build and time the sieve/e/tm/mmi/mm/ttt benchmarks for each compiler; "
+        description="Build and time the sieve/e/tm/mmi/mm/mm87/ttt benchmarks for each compiler; "
                     "writes perfrun_results.csv for images/table.xlsx.")
     ap.add_argument("filters", nargs="*",
                     help="only run rows whose spreadsheet name or folder contains one of these (case-insensitive)")
@@ -376,7 +417,7 @@ def main():
     ap.add_argument("-t", "--timeout", type=int, default=3600,
                     help="timeout in seconds for each benchmark's build and run (default 3600)")
     ap.add_argument("-b", "--benches",
-                    help="comma-separated benchmarks to run (default: all in the table)")
+                    help="comma-separated benchmarks to run, including mm87 for 8087 matrix math (default: all supported)")
     ap.add_argument("-k", "--keep-logs", action="store_true",
                     help="keep the build/run logs (the binaries are still deleted)")
     ap.add_argument("--ntvdm", help="ntvdm for the scripts to use (default: the one on the PATH"
@@ -412,9 +453,9 @@ def main():
     def do(row):
         res = runner.run_entry(row)
         results[row.index] = res
-        say("  %-45s sieve %-8s e %-8s tm %-8s mmi %-8s mm %-9s ttt %-8s size %s" % (
+        say("  %-45s sieve %-8s e %-8s tm %-8s mmi %-8s mm %-9s mm87 %-9s ttt %-8s size %s" % (
             row.name, fmt(res.get("sieve")), fmt(res.get("e")), fmt(res.get("tm")),
-            fmt(res.get("mmi")), fmt(res.get("mm")), fmt(res.get("ttt")), fmt(res.get("size"))))
+            fmt(res.get("mmi")), fmt(res.get("mm")), fmt(res.get("mm87")), fmt(res.get("ttt")), fmt(res.get("size"))))
 
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs))
     try:
@@ -438,12 +479,12 @@ def main():
     out_csv = os.path.join(root, "perfrun_results.csv")
     with open(out_csv, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["compiler", "sieve ms", "e ms", "tm ms", "mm int ms", "mm fp ms", "ttt ms",
+        w.writerow(["compiler", "sieve ms", "e ms", "tm ms", "mm int ms", "mm fp ms", "mm 8087 ms", "ttt ms",
                     "ttt app file size", "notes"])
         for r in rows:
             res = results.get(r.index, {})
             w.writerow([r.name, res.get("sieve", ""), res.get("e", ""), res.get("tm", ""),
-                        res.get("mmi", ""), res.get("mm", ""), res.get("ttt", ""), res.get("size", ""),
+                        res.get("mmi", ""), res.get("mm", ""), res.get("mm87", ""), res.get("ttt", ""), res.get("size", ""),
                         res.get("notes", "")])
 
     failed = [r for r in rows if "FAIL" in results.get(r.index, {}).values()]

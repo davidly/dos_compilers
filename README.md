@@ -67,6 +67,34 @@ Keep the repository layout intact. DeSmet borrows Microsoft's C 3 linker, PL/M u
 
 The ordinary `m` scripts still run without `-87`. The `mm fp` column in the performance table measures software floating point. It excludes programs that require a coprocessor, including Logitech Modula-2 1 and 1.1, Intel PL/M-86 and Free Pascal's i8086-msdos target. Bruce's bcc has no floating point support for DOS, and BA BASIC and OneImage have only integers. True BASIC has only floating point, so it has no mm int time. Artek Ada's native code (the comp row) has no mm times: its a86 translator produces wrong code for every variation of the program tried, though the interpreter runs it correctly.
 
+## Running the complete performance report
+
+`./perfrun.sh` (or `perfrun.bat` on Windows) builds and times all supported
+benchmarks in private temporary copies. Its terminal listing includes `mm87`,
+and `perfrun_results.csv` includes `mm 8087 ms` beside the existing `mm fp ms`
+software floating-point column. Unsupported 8087 cases print `-` and leave the
+CSV cell blank. Each measured run must print the expected matrix sum, 465880.
+
+```bash
+./perfrun.sh --ntvdm ../ntvdm/ntvdm
+./perfrun.sh --ntvdm ../ntvdm/ntvdm -b mm87
+```
+
+The first command runs the complete report; the second runs only the 59 verified
+8087 cases (56 `mf` scripts and three QuickBASIC interpreters). Name filters,
+`-j` concurrency, `-t` timeouts, and `-k` logs work for both. As with other
+filtered runs, `-b` writes a report containing only the selected benchmarks.
+`-b mm` still selects software floating point. The 8087 times use NTVDM's total
+reported cycles, including coprocessor overlap, divided by 4,770 and rounded
+down to milliseconds. Artek's native-code row has no 8087 measurement.
+
+The runner detects available `mf.sh`/`mf.bat` scripts and invokes them without
+arguments. It runs the three QuickBASIC interpreters directly with `-87`.
+Borrowed linker/library files are copied into each row's private workspace;
+the compiler distributions in the checkout are never modified.
+
+Runner checks: `python3 -m unittest discover -s tests -p test_perfrun.py`.
+
 ## Running the standard benchmarks
 
 To run the compilers on Windows, use the m.bat script in each folder. Sometimes m.bat is in a subfolder named "bin" or "code". On Linux or MacOS use m.sh. You may need to "chmod 777 m.sh" before you can invoke it. For example (on Windows):
