@@ -3,7 +3,9 @@
 /* A and B hold small whole numbers, so every float format gets exactly 465880 */
 /* expected result: 465880 */
 
+#ifndef USE87
 #include <stdio.h>
+#endif
 
 #define l 20 /* rows in A and resulting matrix C */
 #define m 20 /* columns in A and rows in B (must be identical) */
@@ -65,6 +67,16 @@ main()
     matmult();
     summit();
 
+#ifdef USE87
+    /* Check the sum directly to avoid the C887 printf runtime. */
+    if ( Summ != 465880.0 )
+    {
+        puts( "incorrect sum" );
+        return 1;
+    }
+    puts( "summ is exactly 465880" );
+#else
     printf( "summ is : %f\n", Summ );
+#endif
     return 0;
 }

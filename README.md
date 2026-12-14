@@ -24,11 +24,50 @@ The benchmarks include:
   * e: Computes the irrational number e to 192 digits. Measures integer multiply/divide along with array and loop performance.
   * ttt: proves you can't win at tic-tac-toe if the opponent is competent. Measures function call and stack access along with array and loop performance.
   * tm: test malloc. This calls malloc/calloc/free in the C runtime to measure performance. It's C-only and many C compilers can't run it.
-  * mm: matrix multiply. Jerry Pournelle's benchmark from the October 1982 BYTE Magazine multiplies two 20x20 matrices and sums the result. Measures math and two-dimensional array indexing. The table has two columns for it. mm fp (MM.* sources) uses floating point; A and B hold small whole numbers, so every floating point format computes the sum 465880 exactly (RHA ALGOL's 3-byte mantissa gets 465879.8). mm int (MMI.* sources) does the same arithmetic with 16-bit integers: each element of C fits in 16 bits, and the sum, which doesn't, is kept in base 10000 (the LISPs use their own integers, which are wider). A tool runs whichever versions its language supports, so a blank cell shows which kind of number it lacks, or that its floating point can't run under NTVDM. Comparing a tool's two columns shows the cost of its floating point.
+  * mm: matrix multiply. Jerry Pournelle's benchmark from the October 1982 BYTE Magazine multiplies two 20x20 matrices and sums the result. Measures math and two-dimensional array indexing. The table has two columns for it. mm fp (MM.* sources) uses floating point; A and B hold small whole numbers, so every floating point format computes the sum 465880 exactly (RHA ALGOL's 3-byte mantissa gets 465879.8). mm int (MMI.* sources) does the same arithmetic with 16-bit integers: each element of C fits in 16 bits, and the sum, which doesn't, is kept in base 10000 (the LISPs use their own integers, which are wider). A tool runs whichever versions its language supports, so a blank cell shows which kind of number it lacks, or that its floating point needs a coprocessor. Comparing a tool's two columns shows the cost of its floating point.
 
 The original BYTE listings of mm in BASIC and Pascal both have bugs, and not the same ones, that go unnoticed only because the benchmark's matrices are square. Both declare A as m x n, B as n x m, and C as m x m. In both, the multiply loop runs j to n and k to m when it should run j to m and k to n. The BASIC listing also fills B with the row and column bounds swapped, and fills and sums C with columns running to n instead of m; the Pascal listing gets those right. The code only works when all the dimensions are the same, like 20x20. The mm sources in this repo have those bugs fixed.
 
-NTVDM doesn't emulate an 8087, so the floating point times are for software floating point, as on a PC without one: runtimes that check for an 8087 find none and use their emulators. A few tools' floating point needs a real 8087, so they have no mm fp time: Logitech Modula-2 v1.0 and v1.1 (even x := 5.0; x = 5.0 is false), Intel PL/M-86, and Free Pascal v3.2.2 (its i8086-msdos target has no 8087 emulator). Bruce's bcc has no floating point support for DOS, and BA BASIC and OneImage have only integers. True BASIC has only floating point, so it has no mm int time. Artek Ada's native code (the comp row) has no mm times: its a86 translator produces wrong code for every variation of the program tried, though the interpreter runs it correctly.
+## Running matrix multiplication with an 8087
+
+The `mf.bat` and `mf.sh` scripts build and run the floating-point matrix benchmark with `ntvdm -87`. Run the script without arguments from its own directory, alongside `m.bat` and `m.sh`. The expected sum is **465880**. Some programs check it internally and print a message. The performance report from `-p` includes estimated coprocessor cycles.
+
+Use an NTVDM build whose help lists `-87`. With freshly built `ntvdm` and `dos_compilers` checkouts next to each other, start in the root of `dos_compilers`. In Windows Command Prompt run
+
+```bat
+set "PATH=%CD%\..\ntvdm;%PATH%"
+cd "Borland Turbo C v2"
+mf.bat
+```
+
+In Bash run
+
+```bash
+export PATH="$PWD/../ntvdm:$PATH"
+cd "Borland Turbo C v2"
+./mf.sh
+```
+
+Each script shows the compiler and linker commands. For example, Turbo C uses `-f87`, Janus Ada uses `/F` and `/F3`, and Turbo Pascal 4 and later use `/$N+` with `Double`. Some runtimes automatically select the 8087 at startup. Others need a specific math library. Turbo Pascal 4 and QuickBASIC 3 also need `-87` while compiling.
+
+The 56 examples cover these toolchains.
+
+| Language | Distributions |
+| --- | --- |
+| Ada | Artek (interpreter), Janus |
+| BASIC | Turbo BASIC, QuickBASIC 3, 4, 4.5 and 7.1, PowerBASIC |
+| C and C++ | Turbo C 1 and 2, Turbo C++ 1, DeSmet C88 3.1b, Intel iC-86, Lattice 2.12 and 3.30, Manx Aztec 3.40a, 4.2b and 5.2a, Mark Williams 4, Microsoft C 3 through 6, QuickC 1, 2 and 2.51, Mix Power C 1 and 2.2, Zortech 2.06 and 3.01 |
+| COBOL | Microsoft 4.5 and 5 using COMP-2 |
+| Fortran | IBM 2, Microsoft 3.13, 3.31, 4.1, 5 and 5.1 |
+| Modula-2 | Logitech 1, 1.1 and 3.4, TopSpeed 1.15 and 3.40 |
+| Pascal | Turbo Pascal 3 through 7 including 5.5, Digital Research MT+86, Microsoft 3.31 and 4, QuickPascal, Stony Brook |
+| PL/M | Intel PL/M-86 2.7 and 3.1 |
+
+Keep the repository layout intact. DeSmet borrows Microsoft's C 3 linker, PL/M uses the iC-86 copy of `8087.LIB`, and Manx 5.2a uses the 4.2b copy of `M87.LIB`. The scripts remove temporary copies when finished. Turbo Pascal 3 uses Python 3 to skip the startup speed test, as in the regular build. Its bundled `T87CL.COM` can be regenerated with `python3 build_turbocl.py --87` using GNU binutils.
+
+The ordinary `m` scripts still run without `-87`. The `mm fp` column in the performance table measures software floating point. It excludes programs that require a coprocessor, including Logitech Modula-2 1 and 1.1, Intel PL/M-86 and Free Pascal's i8086-msdos target. Bruce's bcc has no floating point support for DOS, and BA BASIC and OneImage have only integers. True BASIC has only floating point, so it has no mm int time. Artek Ada's native code (the comp row) has no mm times: its a86 translator produces wrong code for every variation of the program tried, though the interpreter runs it correctly.
+
+## Running the standard benchmarks
 
 To run the compilers on Windows, use the m.bat script in each folder. Sometimes m.bat is in a subfolder named "bin" or "code". On Linux or MacOS use m.sh. You may need to "chmod 777 m.sh" before you can invoke it. For example (on Windows):
   * m sieve
@@ -54,6 +93,10 @@ The BA compiler is in the [tic-tac-toe and its applicability to nuclear war](htt
 If you're running Linux or MacOS and see perplexing compilation errors, it could be your source files don't have cr/lf line separators. Use unix2dos to add them; some of these compilers require them. Some compilers require a ^Z / 0x1a at the end of files; CB86 is an example. Again, if you see build errors this may be the problem.
 
 Here are runtimes for the benchmarks in milliseconds for a 4.77Mhz 8086 (not 8088) as emulated by [NTVDM](https://github.com/davidly/ntvdm)
+
+The [spreadsheet](images/table.xlsx) shows software floating point in `mm fp` and estimated 8087 times in `mm 8087`. The latter uses NTVDM 3be68f7 with `-87`. Each time is the reported cycle count divided by 4,770, rounded down to whole milliseconds. The 56 `mf` examples and three QuickBASIC interpreter runs all produced 465880 and identical cycle counts on Windows and Linux. Blank cells mean no verified timing is available.
+
+For the QuickBASIC interpreter rows, run `ntvdm -87 -r:. -c -p QB /RUN MM.BAS` in the QuickBASIC 4 or 4.5 directory. Use `QBX` for 7.1 and add `-u` on Unix.
 
 <img alt="table" src="images/table.jpg" />
 

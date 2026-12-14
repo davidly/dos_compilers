@@ -5,17 +5,20 @@
 
 program matrix;
 
+type
+    MatrixReal = {$IFOPT N+} double {$ELSE} real {$ENDIF};
+
 const
     l = 20; { rows in A and resulting matrix C }
     m = 20; { columns in A and rows in B (must be identical) }
     n = 20; { columns in B and resulting matrix C }
 
 var
-    A : array [ 1 .. l, 1 .. m ] of real; { [row,col] }
-    B : array [ 1 .. m, 1 .. n ] of real;
-    C : array [ 1 .. l, 1 .. n ] of real;
+    A : array [ 1 .. l, 1 .. m ] of MatrixReal; { [row,col] }
+    B : array [ 1 .. m, 1 .. n ] of MatrixReal;
+    C : array [ 1 .. l, 1 .. n ] of MatrixReal;
 
-    Summ: real;
+    Summ: MatrixReal;
 
 procedure filla;
 var

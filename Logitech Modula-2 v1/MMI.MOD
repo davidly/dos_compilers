@@ -1,8 +1,7 @@
 (* BYTE magazine October 1982. Jerry Pournelle.
    various bugs not found because dimensions are square fixed by David Lee
-   integer version: this compiler's REAL arithmetic runs 8087 instructions,
-   and ntvdm has no 8087 (even x := 5.0; x = 5.0 is false), so the matrices
-   are CARDINAL. Each element of C fits in 16 bits; the sum is kept in base
+   For 8087 floating point, see MM.MOD and the mf scripts.
+   The matrices are CARDINAL. Each element of C fits in 16 bits; the sum is kept in base
    10000. expected result: 465880 *)
 
 (*$S-*)

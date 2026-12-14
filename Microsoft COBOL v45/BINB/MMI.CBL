@@ -1,7 +1,7 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MMI.
       * BYTE magazine October 1982. Jerry Pournelle. Matrix multiply.
-      * COBOL has no floating point; like E.CBL, this uses native
+      * For floating point see MM.CBL. This version uses native
       * unsigned binary COMP-5, which holds the small whole numbers in
       * A, B, and C exactly. Expected result: 465880
        DATA DIVISION.

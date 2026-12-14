@@ -1,7 +1,7 @@
 /*
    BYTE magazine October 1982. Jerry Pournelle. Matrix multiply.
-   integer version: PL/M-86's REAL needs an 8087 (or Intel's emulator, which
-   this build doesn't link), and ntvdm has no 8087. PL/M has only 1-D arrays,
+   For 8087 floating point, see MM.PLM and the mf scripts.
+   PL/M has only 1-D arrays,
    so they're indexed by hand; they're ma, mb, mc. Each element of C fits in
    16 bits; the sum is kept in base 10000. expected result: 465880
 */

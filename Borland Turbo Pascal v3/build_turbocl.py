@@ -5,13 +5,16 @@ ntvdm -c TURBOCL.COM NAME.PAS alongside Turbo's message file. On Unix,
 add -r:. -u to map DOS paths to uppercase filenames in the working directory.
 """
 
+import sys
 from hashlib import sha256
 from pathlib import Path
 from subprocess import check_output, run
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
-image = bytearray((ROOT / "TURBO.COM").read_bytes())
+# Pass --87 to build the command-line version of the 8087 compiler.
+hardware = sys.argv[1:] == ["--87"]
+image = bytearray((ROOT / ("TURBO-87.COM" if hardware else "TURBO.COM")).read_bytes())
 digest = sha256(image).hexdigest()
 
 # Addresses are DOS COM load offsets, including the 100h PSP bias.
@@ -46,6 +49,17 @@ elif digest == "71c0885778c1ad69eafdc459453da5a31e829266bc9bf67051a824cfa04a0614
         reset_source=0x3D0D, missing_vector=0x282, missing_source=0x347E,
         source_name=0x2C9, load_source=0x33DF, compile_mode=0x34B,
         compile_source=0x3912, output_name=0x5C8, disk_error=0x39D9,
+        dos_make=0x0910, dos_close=0x0924,
+    )
+elif digest == "2d90cdc10fa98fd0f25cb3e5e6d0ae139c3be6af424f9f0bde5ee8d703b87169":
+    startup, menu, pause, poll = 0x28DC, 0x2A2A, 0x2D6A, 0x8D2F
+    parser, parser_end = 0x2A8A, 0x2B56
+    make_call, close_call = 0x55CD, None
+    symbols = dict(
+        uses_fcb=0, diagnostics_flag=0x352, load_diagnostics=0x383F,
+        reset_source=0x37D3, missing_vector=0x28A, missing_source=0x2F44,
+        source_name=0x2D1, load_source=0x2EA5, compile_mode=0x353,
+        compile_source=0x33D8, output_name=0x5D0, disk_error=0x349F,
         dos_make=0x0910, dos_close=0x0924,
     )
 else:
@@ -89,4 +103,4 @@ if close_call is not None:
     branch(close_call, labels["close_output"], 0xE8)
 # Always report no pending keystroke at the compiler's abort check.
 patch(poll, b"\x30\xc0\x90")
-(ROOT / "TURBOCL.COM").write_bytes(image)
+(ROOT / ("T87CL.COM" if hardware else "TURBOCL.COM")).write_bytes(image)

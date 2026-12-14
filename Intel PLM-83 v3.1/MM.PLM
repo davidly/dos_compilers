@@ -1,0 +1,67 @@
+/* BYTE, October 1982. Jerry Pournelle matrix multiply using 8087 REALs. */
+mm: do;
+
+$include(doslibs.inc)
+
+declare ma( 400 ) real;
+declare mb( 400 ) real;
+declare mc( 400 ) real;
+
+filla: procedure;
+    declare ( i, j ) integer;
+    do i = 0 to 19;
+        do j = 0 to 19;
+            ma( i * 20 + j ) = float( i + j + 2 );
+        end;
+    end;
+end filla;
+
+fillb: procedure;
+    declare ( i, j ) integer;
+    do i = 0 to 19;
+        do j = 0 to 19;
+            mb( i * 20 + j ) = float( ( i + j + 2 ) / ( j + 1 ) );
+        end;
+    end;
+end fillb;
+
+fillc: procedure;
+    declare ( i, j ) integer;
+    do i = 0 to 19;
+        do j = 0 to 19;
+            mc( i * 20 + j ) = 0.0;
+        end;
+    end;
+end fillc;
+
+matmult: procedure;
+    declare ( i, j, k ) word;
+    do i = 0 to 19;
+        do j = 0 to 19;
+            do k = 0 to 19;
+                mc( i * 20 + j ) = mc( i * 20 + j ) +
+                    ma( i * 20 + k ) * mb( k * 20 + j );
+            end;
+        end;
+    end;
+end matmult;
+
+declare total real;
+declare idx word;
+call filla;
+call fillb;
+call fillc;
+call matmult;
+total = 0.0;
+do idx = 0 to 399;
+    total = total + mc( idx );
+end;
+if total = 465880.0 then
+    call dos_std_string_out( @( 'summ is exactly 465880', 13, 10, 24h ) );
+else
+    do;
+        call dos_std_string_out( @( 'incorrect sum', 13, 10, 24h ) );
+        call dos_exit( 1 );
+    end;
+call dos_exit( 0 );
+end;

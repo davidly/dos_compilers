@@ -5,14 +5,14 @@
 
 #include <stdio.h>
 
-#define l 20 /* rows in A and resulting matrix C */
+#define l 20 /* rows in A and resulting matrix CMAT */
 #define m 20 /* columns in A and rows in B (must be identical) */
-#define n 20 /* columns in B and resulting matrix C */
+#define n 20 /* columns in B and resulting matrix CMAT */
 
 float Summ;
 float A[ l ][ m ];
 float B[ m ][ n ];
-float C[ l ][ n ];
+float CMAT[ l ][ n ];
 
 filla()
 {
@@ -35,7 +35,7 @@ fillc()
     int i, j;
     for ( i = 0; i < l; i++ )
         for ( j = 0; j < n; j++ )
-            C[ i ][ j ] = 0;
+            CMAT[ i ][ j ] = 0;
 }
 
 matmult()
@@ -44,7 +44,7 @@ matmult()
     for ( i = 0; i < l; i++ )
         for ( j = 0; j < n; j++ )
             for ( k = 0; k < m; k++ )
-                C[ i ][ j ] += A[ i ][ k ] * B[ k ][ j ];
+                CMAT[ i ][ j ] += A[ i ][ k ] * B[ k ][ j ];
 }
 
 summit()
@@ -52,7 +52,7 @@ summit()
     int i, j;
     for ( i = 0; i < l; i++ )
         for ( j = 0; j < n; j++ )
-            Summ += C[ i ][ j ];
+            Summ += CMAT[ i ][ j ];
 }
 
 main()

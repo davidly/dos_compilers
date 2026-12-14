@@ -6,7 +6,7 @@ compiler and record the numbers used by images/table.xlsx:
     sieve ms, e ms, tm ms, mm int ms, mm fp ms, ttt ms (per iteration), ttt app file size
 
 mm is the BYTE (October 1982) 20x20 matrix multiply in floating point (MM.*;
-software floating point: ntvdm has no 8087). mmi (MMI.*) is the same matrix
+software floating point with -87 omitted). mmi (MMI.*) is the same matrix
 multiply with 16-bit integers: each element of C fits in 16 bits and the sum is
 kept in base 10000. A tool runs whichever of the two its language supports.
 
@@ -17,6 +17,8 @@ at 4.77Mhz" line.
 
 Each compiler runs in a temporary copy of its folder. Nothing in the repo is
 modified; everything is deleted when the run finishes or is interrupted.
+The separate mm 8087 column comes from the mf scripts and interpreter runs
+listed in README.md. Skip that column when transferring the standard timings.
 Results go to perfrun_results.csv, with rows named exactly as in column A of
 the spreadsheet. A benchmark whose output doesn't show the expected result
 (e.g. 1899 primes, 6493 moves, sum 465880) is recorded as FAIL.
