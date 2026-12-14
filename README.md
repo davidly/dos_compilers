@@ -122,7 +122,7 @@ If you're running Linux or MacOS and see perplexing compilation errors, it could
 
 Here are runtimes for the benchmarks in milliseconds for a 4.77Mhz 8086 (not 8088) as emulated by [NTVDM](https://github.com/davidly/ntvdm)
 
-The [spreadsheet](images/table.xlsx) shows software floating point in `mm fp` and estimated 8087 times in `mm 8087`. The latter uses NTVDM 3be68f7 with `-87`. Each time is the reported cycle count divided by 4,770, rounded down to whole milliseconds. The 56 `mf` examples and three QuickBASIC interpreter runs all produced 465880 and identical cycle counts on Windows and Linux. Blank cells mean no verified timing is available.
+The [spreadsheet](images/table.xlsx) shows software floating point in `mm fp` and estimated 8087 times in `mm 8087`. Rows that `perfrun.sh` builds use NTVDM 46fce5c, which counts 8086 cycles from Intel's instruction timings; the 8087 column runs it with `-87`. The cross-compiler, BA BASIC and OI rows predate that version. Each time is the reported cycle count divided by 4,770, rounded down to whole milliseconds. The 56 `mf` examples and three QuickBASIC interpreter runs all produced 465880 and identical cycle counts on Windows and Linux. Blank cells mean no verified timing is available.
 
 For the QuickBASIC interpreter rows, run `ntvdm -87 -r:. -c -p QB /RUN MM.BAS` in the QuickBASIC 4 or 4.5 directory. Use `QBX` for 7.1 and add `-u` on Unix.
 
