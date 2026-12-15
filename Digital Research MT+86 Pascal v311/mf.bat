@@ -1,12 +1,14 @@
 @echo off
 setlocal
-rem Build and run MM with an 8087. Expected sum is 465880.
+rem Build and run a benchmark with an 8087, e.g. mf mm. mm's expected sum is 465880.
 rem Link 87REALS in place of FPREALS.
 
-del /q MM.EXE MM.ERR MM.R86 2>nul
+if "%~1"=="" (echo usage: mf benchmark, e.g. mf mm & exit /b 1)
 
-ntvdm -r:. mt86 MM || exit /b 1
-ntvdm -r:. linkmt MM paslib.r86 87reals.r86 || exit /b 1
-del /q MM.ERR MM.R86 2>nul
+del /q %1.EXE %1.ERR %1.R86 2>nul
 
-ntvdm -87 -r:. -c -p MM.EXE
+ntvdm -r:. mt86 %1 || exit /b 1
+ntvdm -r:. linkmt %1 paslib.r86 87reals.r86 || exit /b 1
+del /q %1.ERR %1.R86 2>nul
+
+ntvdm -87 -r:. -c -p %1.EXE

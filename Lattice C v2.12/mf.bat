@@ -1,13 +1,15 @@
 @echo off
 setlocal
-rem Build and run MM with an 8087. Expected sum is 465880.
+rem Build and run a benchmark with an 8087, e.g. mf mm. mm's expected sum is 465880.
 rem LCS detects the coprocessor at runtime. Run the compiler passes separately.
 
-del /q MM.EXE MM.OBJ MM.MAP MM.Q 2>nul
+if "%~1"=="" (echo usage: mf benchmark, e.g. mf mm & exit /b 1)
 
-ntvdm -r:. LC1 MM -ms || exit /b 1
-ntvdm -r:. LC2 MM || exit /b 1
-ntvdm -r:. LINK CS.OBJ MM.OBJ,MM,,LCS.LIB || exit /b 1
-del /q MM.OBJ MM.MAP MM.Q 2>nul
+del /q %1.EXE %1.OBJ %1.MAP %1.Q 2>nul
 
-ntvdm -87 -r:. -c -p MM.EXE
+ntvdm -r:. LC1 %1 -ms || exit /b 1
+ntvdm -r:. LC2 %1 || exit /b 1
+ntvdm -r:. LINK CS.OBJ %1.OBJ,%1,,LCS.LIB || exit /b 1
+del /q %1.OBJ %1.MAP %1.Q 2>nul
+
+ntvdm -87 -r:. -c -p %1.EXE

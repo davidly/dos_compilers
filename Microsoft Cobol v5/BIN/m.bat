@@ -5,6 +5,8 @@ rem link.exe that ships with COBOL requires a 286+ in protected mode, so Microso
 rem linker (mcv5link) is used. QuickBASIC 7.1's link.exe executes code in a segment it just freed.
 rem COBOL apps write to video memory; -m shows it after the app ends.
 
+if "%~1"=="" (echo usage: m benchmark, e.g. m sieve & exit /b 1)
+
 del %1.EXE 2>nul
 del %1.OBJ 2>nul
 del %1.GRP 2>nul

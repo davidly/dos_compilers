@@ -6,6 +6,8 @@
 # This links with the 8087 emulator (de8087.lib goes with the de8087 object;
 # e8087.lib with it gives floating point results of 0); to require an 8087 use u\8087.lib instead of u\de8087.lib,u\de8087.
 
+if [ $# -eq 0 ]; then echo "usage: ./m.sh benchmark, e.g. ./m.sh sieve" >&2; exit 1; fi
+
 str=$(tr '[a-z]' '[A-Z]' <<< "$1")
 
 rm -f $str.EXE

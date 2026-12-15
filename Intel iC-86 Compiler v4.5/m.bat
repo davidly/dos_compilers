@@ -7,6 +7,8 @@ rem The directory is u, not util, to keep the link86 command tail < 127 characte
 rem This links with the 8087 emulator (de8087.lib goes with the de8087 object;
 rem e8087.lib with it gives floating point results of 0); to require an 8087 use u\8087.lib instead of u\de8087.lib,u\de8087.
 
+if "%~1"=="" (echo usage: m benchmark, e.g. m sieve & exit /b 1)
+
 del %1.EXE 2>nul
 del %1.LST 2>nul
 del %1.MP1 2>nul

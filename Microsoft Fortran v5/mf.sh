@@ -1,11 +1,14 @@
 #!/bin/bash
 set -e
-# Build and run MM with an 8087. Expected sum is 465880.
+# Build and run a benchmark with an 8087, e.g. ./mf.sh mm. mm's expected sum is 465880.
 # Use /FPi with the supplied runtime and enable the 8087 at run time.
 
-rm -f MM.EXE MM.OBJ
+if [ $# -eq 0 ]; then echo "usage: ./mf.sh benchmark, e.g. ./mf.sh mm" >&2; exit 1; fi
+str=$(tr '[a-z]' '[A-Z]' <<< "$1")
 
-ntvdm -u -r:. -e:include=include,init=bin,path=bin,lib=lib,tmp=tmp "bin\\fl" /FPi /Ot MM.FOR
-rm -f MM.OBJ
+rm -f $str.EXE $str.OBJ
 
-ntvdm -u -87 -r:. -c -p MM.EXE
+ntvdm -u -r:. -e:include=include,init=bin,path=bin,lib=lib,tmp=tmp "bin\\fl" /FPi /Ot $str.FOR
+rm -f $str.OBJ
+
+ntvdm -u -87 -r:. -c -p $str.EXE

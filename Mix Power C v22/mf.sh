@@ -1,12 +1,15 @@
 #!/bin/bash
 set -e
-# Build and run MM with an 8087. Expected sum is 465880.
+# Build and run a benchmark with an 8087, e.g. ./mf.sh mm. mm's expected sum is 465880.
 # Use /f7 for 8087 floating point.
 
-rm -f MM.EXE MM.MIX
+if [ $# -eq 0 ]; then echo "usage: ./mf.sh benchmark, e.g. ./mf.sh mm" >&2; exit 1; fi
+str=$(tr '[a-z]' '[A-Z]' <<< "$1")
 
-ntvdm -u -r:. pc -f /c /ms /dpowerc /dDOSTIME /j /f7 /q MM.C
-ntvdm -u -r:. pcl MM
-rm -f MM.MIX
+rm -f $str.EXE $str.MIX
 
-ntvdm -u -87 -r:. -c -p MM.EXE
+ntvdm -u -r:. pc -f /c /ms /dpowerc /dDOSTIME /j /f7 /q $str.C
+ntvdm -u -r:. pcl $str
+rm -f $str.MIX
+
+ntvdm -u -87 -r:. -c -p $str.EXE

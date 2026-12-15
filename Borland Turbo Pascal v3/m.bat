@@ -4,6 +4,8 @@ setlocal
 rem patchtp3.py removes the startup CPU speed check Turbo Pascal 3.02a puts in every app;
 rem on an emulator it runs for a very long time and throws off the benchmark numbers.
 
+if "%~1"=="" (echo usage: m benchmark, e.g. m sieve & exit /b 1)
+
 set "PY=python"
 where py >nul 2>&1 && set "PY=py -3"
 

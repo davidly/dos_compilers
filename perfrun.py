@@ -346,7 +346,7 @@ class Runner:
             argv += ["-87", "-r:.", "-c", "-p", QB_INTERPRETERS[row.folder], "/RUN", "MM.BAS"]
         else:
             script = "mf" if b == "mm87" else row.script
-            arguments = [] if b == "mm87" else [b]
+            arguments = ["mm"] if b == "mm87" else [b]
             if IS_WINDOWS:
                 argv = ["cmd", "/d", "/c", ".\\%s.bat" % script] + arguments
             else:

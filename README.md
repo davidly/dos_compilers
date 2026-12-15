@@ -30,14 +30,14 @@ The original BYTE listings of mm in BASIC and Pascal both have bugs, and not the
 
 ## Running matrix multiplication with an 8087
 
-The `mf.bat` and `mf.sh` scripts build and run the floating-point matrix benchmark with `ntvdm -87`. Run the script without arguments from its own directory, alongside `m.bat` and `m.sh`. The expected sum is **465880**. Some programs check it internally and print a message. The performance report from `-p` includes estimated coprocessor cycles.
+The `mf.bat` and `mf.sh` scripts build a benchmark to use the 8087 and run it with `ntvdm -87`. Like `m.bat` and `m.sh`, they take the benchmark's name as an argument and run from their own directory. For the matrix benchmark, `mm`, the expected sum is **465880**. Some programs check it internally and print a message. The performance report from `-p` includes estimated coprocessor cycles.
 
 Use an NTVDM build whose help lists `-87`. With freshly built `ntvdm` and `dos_compilers` checkouts next to each other, start in the root of `dos_compilers`. In Windows Command Prompt run
 
 ```bat
 set "PATH=%CD%\..\ntvdm;%PATH%"
 cd "Borland Turbo C v2"
-mf.bat
+mf.bat mm
 ```
 
 In Bash run
@@ -45,7 +45,7 @@ In Bash run
 ```bash
 export PATH="$PWD/../ntvdm:$PATH"
 cd "Borland Turbo C v2"
-./mf.sh
+./mf.sh mm
 ```
 
 Each script shows the compiler and linker commands. For example, Turbo C uses `-f87`, Janus Ada uses `/F` and `/F3`, and Turbo Pascal 4 and later use `/$N+` with `Double`. Some runtimes automatically select the 8087 at startup. Others need a specific math library. Turbo Pascal 4 and QuickBASIC 3 also need `-87` while compiling.
@@ -88,8 +88,8 @@ filtered runs, `-b` writes a report containing only the selected benchmarks.
 reported cycles, including coprocessor overlap, divided by 4,770 and rounded
 down to milliseconds. Artek's native-code row has no 8087 measurement.
 
-The runner detects available `mf.sh`/`mf.bat` scripts and invokes them without
-arguments. It runs the three QuickBASIC interpreters directly with `-87`.
+The runner detects available `mf.sh`/`mf.bat` scripts and invokes them with
+`mm`. It runs the three QuickBASIC interpreters directly with `-87`.
 Borrowed linker/library files are copied into each row's private workspace;
 the compiler distributions in the checkout are never modified.
 

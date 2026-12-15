@@ -1,10 +1,12 @@
 @echo off
 setlocal
-rem Build and run MM with an 8087. Expected sum is 465880.
-rem Turbo BASIC detects the coprocessor when MM runs.
+rem Build and run a benchmark with an 8087, e.g. mf mm. mm's expected sum is 465880.
+rem Turbo BASIC detects the coprocessor when the program runs.
 
-del /q MM.EXE 2>nul
+if "%~1"=="" (echo usage: mf benchmark, e.g. mf mm & exit /b 1)
 
-ntvdm -r:. -c TBCL.EXE MM || exit /b 1
+del /q %1.EXE 2>nul
 
-ntvdm -87 -r:. -c -m -p MM.EXE
+ntvdm -r:. -c TBCL.EXE %1 || exit /b 1
+
+ntvdm -87 -r:. -c -m -p %1.EXE

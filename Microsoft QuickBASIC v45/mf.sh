@@ -1,12 +1,15 @@
 #!/bin/bash
 set -e
-# Build and run MM with an 8087. Expected sum is 465880.
-# The runtime detects the coprocessor when MM runs.
+# Build and run a benchmark with an 8087, e.g. ./mf.sh mm. mm's expected sum is 465880.
+# The runtime detects the coprocessor when the program runs.
 
-rm -f MM.EXE MM.LST MM.MAP MM.OBJ
+if [ $# -eq 0 ]; then echo "usage: ./mf.sh benchmark, e.g. ./mf.sh mm" >&2; exit 1; fi
+str=$(tr '[a-z]' '[A-Z]' <<< "$1")
 
-ntvdm -u -r:. -c bc MM.BAS MM.OBJ MM.LST /O
-ntvdm -u -r:. -c link "MM,,MM,,,;"
-rm -f MM.LST MM.MAP MM.OBJ
+rm -f $str.EXE $str.LST $str.MAP $str.OBJ
 
-ntvdm -u -87 -r:. -c -p MM.EXE
+ntvdm -u -r:. -c bc $str.BAS $str.OBJ $str.LST /O
+ntvdm -u -r:. -c link "$str,,$str,,,;"
+rm -f $str.LST $str.MAP $str.OBJ
+
+ntvdm -u -87 -r:. -c -p $str.EXE

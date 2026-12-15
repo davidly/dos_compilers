@@ -1,14 +1,17 @@
 #!/bin/bash
 set -e
-# Build and run MM with an 8087. Expected sum is 465880.
+# Build and run a benchmark with an 8087, e.g. ./mf.sh mm. mm's expected sum is 465880.
 # Put 8087ONLY before the partial Fortran runtime.
 
-rm -f MM.EXE MM.OBJ MM.COD MM.LST MM.MAP
+if [ $# -eq 0 ]; then echo "usage: ./mf.sh benchmark, e.g. ./mf.sh mm" >&2; exit 1; fi
+str=$(tr '[a-z]' '[A-Z]' <<< "$1")
 
-ntvdm -u -r:. FOR1 "MM.FOR,,,;"
+rm -f $str.EXE $str.OBJ $str.COD $str.LST $str.MAP
+
+ntvdm -u -r:. FOR1 "$str.FOR,,,;"
 ntvdm -u -r:. FOR2
 ntvdm -u -r:. FOR3
-ntvdm -u -r:. LINK MM,,,8087only.lib+partial.lib+dos20.lib
-rm -f MM.OBJ MM.COD MM.LST MM.MAP
+ntvdm -u -r:. LINK $str,,,8087only.lib+partial.lib+dos20.lib
+rm -f $str.OBJ $str.COD $str.LST $str.MAP
 
-ntvdm -u -87 -r:. -c -p MM.EXE
+ntvdm -u -87 -r:. -c -p $str.EXE

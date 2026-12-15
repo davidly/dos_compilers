@@ -1,12 +1,14 @@
 @echo off
 setlocal
-rem Build and run MM with an 8087. Expected sum is 465880.
+rem Build and run a benchmark with an 8087, e.g. mf mm. mm's expected sum is 465880.
 rem Select inline 8087 arithmetic with /FPi87.
 
-del /q MM.EXE MM.COD MM.MAP MM.OBJ 2>nul
+if "%~1"=="" (echo usage: mf benchmark, e.g. mf mm & exit /b 1)
 
-ntvdm -r:. -h cl /FPi87 /Ox /DDOSTIME /AS /Gs /Ze -I inc -I "inc\sys" -L lib MM.C || exit /b 1
-ntvdm -r:. -e:lib=lib -h link MM,,MM,slibfp+slibc+87 || exit /b 1
-del /q MM.COD MM.MAP MM.OBJ 2>nul
+del /q %1.EXE %1.COD %1.MAP %1.OBJ 2>nul
 
-ntvdm -87 -r:. -c -p MM.EXE
+ntvdm -r:. -h cl /FPi87 /Ox /DDOSTIME /AS /Gs /Ze -I inc -I "inc\sys" -L lib %1.C || exit /b 1
+ntvdm -r:. -e:lib=lib -h link %1,,%1,slibfp+slibc+87 || exit /b 1
+del /q %1.COD %1.MAP %1.OBJ 2>nul
+
+ntvdm -87 -r:. -c -p %1.EXE

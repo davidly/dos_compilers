@@ -1,11 +1,13 @@
 @echo off
 setlocal
-rem Build and run MM with an 8087. Expected sum is 465880.
+rem Build and run a benchmark with an 8087, e.g. mf mm. mm's expected sum is 465880.
 rem Use -f87 to generate 8087 instructions.
 
-del /q MM.EXE MM.OBJ 2>nul
+if "%~1"=="" (echo usage: mf benchmark, e.g. mf mm & exit /b 1)
 
-ntvdm -r:.. tcc -f87 -DDOSTIME -ms -Z -O -G "-I..\include" "-L..\lib" -eMM.EXE MM.C || exit /b 1
-del /q MM.OBJ 2>nul
+del /q %1.EXE %1.OBJ 2>nul
 
-ntvdm -87 -r:. -c -p MM.EXE
+ntvdm -r:.. tcc -f87 -DDOSTIME -ms -Z -O -G "-I..\include" "-L..\lib" -e%1.EXE %1.C || exit /b 1
+del /q %1.OBJ 2>nul
+
+ntvdm -87 -r:. -c -p %1.EXE

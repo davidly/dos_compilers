@@ -3,6 +3,8 @@
 # -h is required for pas2 and the generated apps so the top of RAM is on a 64k-1 boundary;
 # they have bugs that copy 64k-1 bytes of RAM and wrap.
 
+if [ $# -eq 0 ]; then echo "usage: ./m.sh benchmark, e.g. ./m.sh sieve" >&2; exit 1; fi
+
 str=$(tr '[a-z]' '[A-Z]' <<< "$1")
 
 rm -f $str.EXE

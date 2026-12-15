@@ -1,14 +1,17 @@
 #!/bin/bash
 set -e
-# Build and run MM with an 8087. Expected sum is 465880.
+# Build and run a benchmark with an 8087, e.g. ./mf.sh mm. mm's expected sum is 465880.
 # Link FORTRAN.L87 instead of the emulator library.
 
-rm -f MM.EXE MM.LST MM.MAP MM.OBJ MM.COD
+if [ $# -eq 0 ]; then echo "usage: ./mf.sh benchmark, e.g. ./mf.sh mm" >&2; exit 1; fi
+str=$(tr '[a-z]' '[A-Z]' <<< "$1")
 
-ntvdm -u -r:. FOR1 MM,MM,MM,MM
+rm -f $str.EXE $str.LST $str.MAP $str.OBJ $str.COD
+
+ntvdm -u -r:. FOR1 $str,$str,$str,$str
 ntvdm -u -r:. PAS2
 ntvdm -u -r:. PAS3
-ntvdm -u -r:. -f LINK MM,MM,MM,FORTRAN.L87
-rm -f MM.LST MM.MAP MM.OBJ MM.COD
+ntvdm -u -r:. -f LINK $str,$str,$str,FORTRAN.L87
+rm -f $str.LST $str.MAP $str.OBJ $str.COD
 
-ntvdm -u -87 -r:. -c -p MM.EXE
+ntvdm -u -87 -r:. -c -p $str.EXE

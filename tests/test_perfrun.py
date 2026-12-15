@@ -43,12 +43,12 @@ class PerfrunTests(unittest.TestCase):
                 self.assertIn('mm87', row.benches)
             self.assertNotIn('mm87', rows[0].benches)
 
-    def test_mf_has_no_argument_and_uses_total_cycles(self):
+    def test_mf_builds_mm_and_uses_total_cycles(self):
         with mock.patch.object(m, 'IS_WINDOWS', False):
             result, argv = self.bench()
-        self.assertEqual((result, argv), ('100', ['bash', 'mf.sh']))
+        self.assertEqual((result, argv), ('100', ['bash', 'mf.sh', 'mm']))
         with mock.patch.object(m, 'IS_WINDOWS', True):
-            self.assertEqual(self.bench()[1], ['cmd', '/d', '/c', '.\\mf.bat'])
+            self.assertEqual(self.bench()[1], ['cmd', '/d', '/c', '.\\mf.bat', 'mm'])
 
     def test_software_mm_still_uses_m_script(self):
         with mock.patch.object(m, 'IS_WINDOWS', False):

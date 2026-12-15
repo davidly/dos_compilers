@@ -4,6 +4,8 @@ setlocal
 rem Some apps built by this compiler need to be loaded above 64k (ntvdm -h) or they
 rem crash with a stack error. The benchmarks don't.
 
+if "%~1"=="" (echo usage: m benchmark, e.g. m sieve & exit /b 1)
+
 del %1.EXE 2>nul
 del CON.LST 2>nul
 del %1.OBJ 2>nul

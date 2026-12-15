@@ -2,6 +2,8 @@
 # build and run a benchmark, e.g. ./m.sh sieve
 # The Modula-2 linker (m2exe\m2l) fails, so QuickBASIC 7.1's link.exe is used instead.
 
+if [ $# -eq 0 ]; then echo "usage: ./m.sh benchmark, e.g. ./m.sh sieve" >&2; exit 1; fi
+
 str=$(tr '[a-z]' '[A-Z]' <<< "$1")
 
 rm -f $str.EXE

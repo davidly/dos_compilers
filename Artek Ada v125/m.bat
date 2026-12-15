@@ -7,6 +7,8 @@ rem The first run is the interpreter on the .AXE file; the second is native code
 rem a86 produces bad code for the stock ttt.ada so the board is passed as an argument,
 rem and for the stock e.ada so more locals were added to reduce complexity.
 
+if "%~1"=="" (echo usage: m benchmark, e.g. m sieve & exit /b 1)
+
 del %1.AXE 2>nul
 del %1.EXE 2>nul
 

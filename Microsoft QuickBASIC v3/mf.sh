@@ -1,12 +1,15 @@
 #!/bin/bash
 set -e
-# Build and run MM with an 8087. Expected sum is 465880.
+# Build and run a benchmark with an 8087, e.g. ./mf.sh mm. mm's expected sum is 465880.
 # Use QB87 for hardware floating point. The compiler itself needs the coprocessor.
 
-rm -f MM.EXE MM.MAP MM.OBJ
+if [ $# -eq 0 ]; then echo "usage: ./mf.sh benchmark, e.g. ./mf.sh mm" >&2; exit 1; fi
+str=$(tr '[a-z]' '[A-Z]' <<< "$1")
 
-ntvdm -u -87 -r:. -c QB87.EXE "MM.BAS/O;"
-ntvdm -u -r:. -c LINK.EXE "MM,,MM,,,;"
-rm -f MM.MAP MM.OBJ
+rm -f $str.EXE $str.MAP $str.OBJ
 
-ntvdm -u -87 -r:. -c -p MM.EXE
+ntvdm -u -87 -r:. -c QB87.EXE "$str.BAS/O;"
+ntvdm -u -r:. -c LINK.EXE "$str,,$str,,,;"
+rm -f $str.MAP $str.OBJ
+
+ntvdm -u -87 -r:. -c -p $str.EXE

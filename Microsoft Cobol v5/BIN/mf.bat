@@ -1,12 +1,14 @@
 @echo off
 setlocal
-rem Build and run MM with an 8087. Expected sum is 465880.
+rem Build and run a benchmark with an 8087, e.g. mf mm. mm's expected sum is 465880.
 rem The COMP-2 matrices use the floating-point runtime.
 
-del /q MM.EXE MM.OBJ MM.GRP MM.LST MM.MAP 2>nul
+if "%~1"=="" (echo usage: mf benchmark, e.g. mf mm & exit /b 1)
 
-ntvdm -r:.. -c -d cobol MM,MM,MM,MM || exit /b 1
-ntvdm -r:.. -h -c "-e:lib=c:\lib" mcv5link MM,,MM,,nul.def || exit /b 1
-del /q MM.OBJ MM.GRP MM.LST MM.MAP 2>nul
+del /q %1.EXE %1.OBJ %1.GRP %1.LST %1.MAP 2>nul
 
-ntvdm -87 -r:. -c -m -p MM.EXE
+ntvdm -r:.. -c -d cobol %1,%1,%1,%1 || exit /b 1
+ntvdm -r:.. -h -c "-e:lib=c:\lib" mcv5link %1,,%1,,nul.def || exit /b 1
+del /q %1.OBJ %1.GRP %1.LST %1.MAP 2>nul
+
+ntvdm -87 -r:. -c -m -p %1.EXE

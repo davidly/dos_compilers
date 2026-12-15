@@ -1,12 +1,15 @@
 #!/bin/bash
 set -e
-# Build and run MM with an 8087. Expected sum is 465880.
+# Build and run a benchmark with an 8087, e.g. ./mf.sh mm. mm's expected sum is 465880.
 # Enable numeric coprocessor mode. MM.PAS selects Double in this mode.
 
-rm -f MM.EXE MM.OBJ
+if [ $# -eq 0 ]; then echo "usage: ./mf.sh benchmark, e.g. ./mf.sh mm" >&2; exit 1; fi
+str=$(tr '[a-z]' '[A-Z]' <<< "$1")
 
-ntvdm -u -r:.. "..\\PPC" MM "/\$N+"
-ntvdm -u -r:.. -e:lib=.. "..\\SBLINK" MM
-rm -f MM.OBJ
+rm -f $str.EXE $str.OBJ
 
-ntvdm -u -87 -r:. -c -p MM.EXE
+ntvdm -u -r:.. "..\\PPC" $str "/\$N+"
+ntvdm -u -r:.. -e:lib=.. "..\\SBLINK" $str
+rm -f $str.OBJ
+
+ntvdm -u -87 -r:. -c -p $str.EXE
