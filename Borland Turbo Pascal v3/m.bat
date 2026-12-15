@@ -7,6 +7,7 @@ rem on an emulator it runs for a very long time and throws off the benchmark num
 if "%~1"=="" (echo usage: m benchmark, e.g. m sieve & exit /b 1)
 
 set "PY=python"
+where python3 >nul 2>&1 && set "PY=python3"
 where py >nul 2>&1 && set "PY=py -3"
 
 del %1.COM 2>nul
